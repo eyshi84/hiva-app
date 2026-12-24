@@ -24,7 +24,7 @@ export default function App(){
  const changeTask=id=>{const n=tasks.map(x=>x.id===id?{...x,done:!x.done}:x);setTasks(n);writeValue("planner.tasks",n)};
  const deleteTask=id=>{const n=tasks.filter(x=>x.id!==id);setTasks(n);writeValue("planner.tasks",n)};
  const ask=q=>{if(!q.trim())return;const s=q.toLowerCase();let a=t.unknown;if(s.includes("برنامه‌ریز")||s.includes("planner"))a=t.a1;else if(s.includes("هوش مصنوعی")||s.includes("ai"))a=t.a2;else if(s.includes("ذخیره")||s.includes("store"))a=t.a3;const n=[...chat,{id:Date.now(),q,a}];setChat(n);writeValue("chat.messages",n);setDraft("")};
- const sendSupport=e=>{e.preventDefault();if(!support.message.trim())return;const old=readValue("support.messages",{fallback:[]});writeValue("support.messages",[...old,{...support,date:new Date().toISOString()}]);setSupport({subject:"",message:""});setSupportSaved(true)};
+ const sendSupport=e=>{e.preventDefault();if(!support.message.trim())return;const old=readValue("support.messages",{fallback:[]});writeValue("support.messages",[...old,{...support,date:new Date().toISOString()}]);setSupport({subject:"",message:""});setSupportSaved(true);go("home")};
  const label=id=>t[id]||(eng?labelsEn[id]:labels[id])||id;
  return <div className={"app-shell "+(cfg.theme==="light"?"light":"")} dir={eng?"ltr":"rtl"}>
  <header className="topbar"><button className="brand" onClick={()=>go("home")}><span className="brand-mark">ه</span>HIVA</button><span className="top-caption">{t.tagline}</span><button className="menu-toggle" onClick={()=>setMenu(!menu)}>☰</button></header>
