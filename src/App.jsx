@@ -41,10 +41,10 @@ function ToolPage({ id, onBack }) {
   const tool = tools.find(x => x.id === id);
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
-  if (!tool) return null;
   const isPlanner = id === "planner";
   const [tasks, setTasks] = useState(() => readValue("planner.tasks", { fallback: [] }) || []);
   const [task, setTask] = useState("");
+  if (!tool) return null;
 
   function addTask(event) {
     event.preventDefault();
