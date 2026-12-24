@@ -1,125 +1,45 @@
-import { useMemo, useState } from "react";
-import { readValue, writeValue } from "./core/storage.js";
-
-const tools = [
-  { id: "writer", icon: "✍", title: "نویسنده هیوا", desc: "تولید و ویرایش متن" },
-  { id: "translator", icon: "文", title: "مترجم", desc: "ترجمه فارسی و زبان‌های دیگر" },
-  { id: "planner", icon: "▦", title: "برنامه‌ریز", desc: "مدیریت کارهای روزانه" },
-  { id: "story", icon: "✧", title: "داستان‌ساز", desc: "ایده‌پردازی و ساخت داستان" }
-];
-
-function Header({ onHome }) {
-  return <header className="topbar">
-    <button className="brand" onClick={onHome} aria-label="صفحه اصلی">
-      <span className="brand-mark">ه</span><span>هیوا</span>
-    </button>
-    <span className="top-caption">همراه هوشمند تو</span>
-    <div className="avatar">م</div>
-  </header>;
-}
-
-function Home({ onOpen }) {
-  return <>
-    <section className="welcome">
-      <div className="welcome-glow" />
-      <p className="eyebrow">فضای شخصی تو</p>
-      <h1>سلام، به هیوا خوش آمدی</h1>
-      <p className="welcome-copy">ایده‌هایت را به نتیجه تبدیل کن.</p>
-      <div className="welcome-orbit"><span>ه</span></div>
-    </section>
-    <div className="section-heading"><div><p className="eyebrow">ابزارهای هیوا</p><h2>از کجا شروع کنیم؟</h2></div><span className="count">۴ ابزار</span></div>
-    <div className="tool-grid">
-      {tools.map((tool, i) => <button className={`tool-card tone-${i}`} key={tool.id} onClick={() => onOpen(tool.id)}>
-        <span className="tool-icon">{tool.icon}</span><span className="tool-title">{tool.title}</span><span className="tool-desc">{tool.desc}</span><span className="tool-arrow">←</span>
-      </button>)}
-    </div>
-    <section className="note-card"><span className="note-icon">✦</span><div><strong>هیوا در حال رشد است</strong><p>این نسخه، پایه اپلیکیشن اندروید هیواست. ابزارها مرحله‌به‌مرحله تکمیل می‌شوند.</p></div></section>
-  </>;
-}
-
-function ToolPage({ id, onBack }) {
-  const tool = tools.find(x => x.id === id);
-  const [text, setText] = useState(() => {
-    const draft = readValue(`drafts.${id}`, { fallback: null });
-    return typeof draft?.text === "string" ? draft.text : "";
-  });
-  const [saved, setSaved] = useState(false);
-  const [storageError, setStorageError] = useState("");
-  const isPlanner = id === "planner";
-  const [tasks, setTasks] = useState(() => {
-    const stored = readValue("planner.tasks", { fallback: [] });
-    return Array.isArray(stored) ? stored : [];
-  });
-  const [task, setTask] = useState("");
-  if (!tool) return null;
-
-  function addTask(event) {
-    event.preventDefault();
-    const value = task.trim();
-    if (!value) return;
-    const next = [...tasks, { id: Date.now(), title: value, done: false }];
-    setTasks(next); writeValue("planner.tasks", next); setTask("");
-  }
-  function toggleTask(id) {
-    const next = tasks.map(item => item.id === id ? { ...item, done: !item.done } : item);
-    setTasks(next); writeValue("planner.tasks", next);
-  }
-  function deleteTask(id) {
-    const next = tasks.filter(item => item.id !== id);
-    setTasks(next); writeValue("planner.tasks", next);
-  }
-  function saveDraft() {
-    const ok = writeValue(`drafts.${id}`, { text, updatedAt: new Date().toISOString() });
-    setSaved(ok);
-    setStorageError(ok ? "" : "ذخیره‌سازی در این دستگاه در دسترس نیست.");
-  }
-  function deleteDraft() {
-    const ok = writeValue(`drafts.${id}`, { text: "", updatedAt: new Date().toISOString() });
-    if (ok) {
-      setText("");
-      setSaved(false);
-      setStorageError("");
-    } else {
-      setStorageError("پاک‌کردن پیش‌نویس انجام نشد.");
-    }
-  }
-
-  return <section className="tool-page">
-    <button className="back-button" onClick={onBack}>→ بازگشت به خانه</button>
-    <div className="tool-page-heading"><span className="tool-icon large">{tool.icon}</span><div><p className="eyebrow">ابزار هیوا</p><h1>{tool.title}</h1><p>{tool.desc}</p></div></div>
-    {isPlanner ? <>
-      <form className="task-form" onSubmit={addTask}><input value={task} onChange={e => setTask(e.target.value)} placeholder="کار جدید را بنویس..." aria-label="عنوان کار جدید" /><button type="submit">افزودن</button></form>
-      <div className="task-summary"><strong>کارهای من</strong><span>{tasks.filter(x => x.done).length} از {tasks.length} انجام‌شده</span></div>
-      <div className="task-list">{tasks.length === 0 ? <p className="empty-state">هنوز کاری ثبت نکرده‌ای. اولین کار را اضافه کن.</p> : tasks.map(item => <div className="task-row" key={item.id}><label><input type="checkbox" checked={item.done} onChange={() => toggleTask(item.id)} /><span className={item.done ? "done" : ""}>{item.title}</span></label><button className="delete-task" onClick={() => deleteTask(item.id)} aria-label="حذف کار">×</button></div>)}</div>
-      <p className="local-hint">کارها فعلاً فقط روی همین دستگاه ذخیره می‌شوند.</p>
-    </> : <>
-      <div className="coming-card"><span className="coming-spark">✦</span><strong>اتصال هوش مصنوعی در مرحله بعد فعال می‌شود</strong><p>برای حفظ امنیت، کلید سرویس هوش مصنوعی داخل اپلیکیشن قرار نمی‌گیرد. ابتدا زیرساخت امن اتصال را آماده می‌کنیم.</p></div>
-      <label className="field-label" htmlFor="tool-text">{id === "translator" ? "متن برای ترجمه" : id === "story" ? "ایده یا موضوع داستان" : "متن یا درخواست تو"}</label>
-      <textarea id="tool-text" value={text} onChange={e => { setText(e.target.value); setSaved(false); }} placeholder={id === "translator" ? "متنی را که می‌خواهی ترجمه شود وارد کن..." : "اینجا بنویس..."} rows={6} />
-      <div className="draft-actions">
-        <button className="primary-button" onClick={saveDraft} disabled={!text.trim()}>ذخیره پیش‌نویس روی دستگاه</button>
-        <button className="secondary-button" onClick={deleteDraft} disabled={!text}>پاک‌کردن متن</button>
-      </div>
-      {saved && <p className="saved-message" role="status">پیش‌نویس روی دستگاه ذخیره شد.</p>}
-      {storageError && <p className="storage-error" role="alert">{storageError}</p>}
-      <p className="local-hint">پیش‌نویس ذخیره‌شده با بازکردن دوباره این ابزار بازیابی می‌شود. تولید هوش مصنوعی در مرحله اتصال امن فعال خواهد شد.</p>
-    </>}
-  </section>;
-}
-
-export default function App() {
-  const [active, setActive] = useState("home");
-  const currentTitle = useMemo(() => tools.find(x => x.id === active)?.title || "خانه", [active]);
-  return <div className="app-shell">
-    <Header onHome={() => setActive("home")} />
-    <main className="main-content">
-      {active === "home" ? <Home onOpen={setActive} /> : <ToolPage key={active} id={active} onBack={() => setActive("home")} />}
-    </main>
-    <nav className="bottom-nav" aria-label="ناوبری اصلی">
-      <button className={active === "home" ? "active" : ""} onClick={() => setActive("home")}><span>⌂</span>خانه</button>
-      <button className={active === "planner" ? "active" : ""} onClick={() => setActive("planner")}><span>▦</span>برنامه‌ریز</button>
-      <button className={active !== "home" && active !== "planner" ? "active" : ""} onClick={() => setActive("writer")}><span>✧</span>ابزارها</button>
-    </nav>
-    <footer className="app-footer"><span>{currentTitle}</span><span>هیوا · نسخه آزمایشی ۰.۱</span></footer>
-  </div>;
+import {useState} from "react";
+import {readValue,writeValue} from "./core/storage.js";
+const defaults={theme:"dark",language:"fa"};
+const fa={home:"خانه",planner:"برنامه‌ریز",translator:"مترجم",chat:"گفت‌وگوی هیوا",library:"کتابخانه محتوا",notifications:"اعلان‌ها",profile:"پروفایل",settings:"تنظیمات",guide:"راهنمای هیوا",examples:"نمونه سؤال و جواب",support:"پشتیبانی",about:"درباره هیوا",help:"مرکز راهنما",menu:"منو",welcome:"به هیوا خوش آمدی",tagline:"ابزارهایی برای یادگیری، برنامه‌ریزی و انجام کارها",soon:"به‌زودی",save:"ذخیره",name:"نام نمایشی",email:"ایمیل اختیاری",language:"زبان",theme:"پوسته",dark:"تیره",light:"روشن",task:"کار جدید",add:"افزودن",empty:"هنوز موردی ثبت نشده است.",local:"اطلاعات این بخش فقط روی همین دستگاه ذخیره می‌شود.",input:"متن ورودی",show:"نمایش ترجمه نمونه",demo:"این مترجم آزمایشی است و به سرویس ترجمه واقعی متصل نیست.",ask:"پیامت را بنویس...",send:"ارسال",supportMessage:"متن پیام",subject:"موضوع",submit:"ثبت پیام",supportNote:"پیام فقط روی دستگاه ذخیره می‌شود و ارسال اینترنتی ندارد.",chatIntro:"من هیوا هستم. از سؤال‌های آماده شروع کن.",guideText:"از خانه یک بخش را انتخاب کن. برنامه‌ریز کارهای روزانه را نگه می‌دارد. تنظیمات برای تغییر زبان و پوسته است.",helpText:"داده‌های نسخه فعلی روی همین دستگاه نگهداری می‌شوند. برای شروع از منوی اصلی استفاده کن.",aboutText:"هیوا همراهی برای یادگیری، برنامه‌ریزی و مدیریت کارهای روزمره است.",q1:"چطور از برنامه‌ریز استفاده کنم؟",a1:"عنوان کار را وارد کن و افزودن را بزن. می‌توانی کار را انجام‌شده علامت بزنی یا حذف کنی.",q2:"آیا گفت‌وگوی هیوا هوش مصنوعی واقعی است؟",a2:"خیر؛ گفت‌وگوی این نسخه از پاسخ‌های آماده استفاده می‌کند.",q3:"اطلاعات کجا ذخیره می‌شود؟",a3:"اطلاعات غیرحساس به‌صورت محلی روی همین دستگاه ذخیره می‌شود.",unknown:"برای این پرسش پاسخ آماده‌ای ندارم. از نمونه سؤال‌ها استفاده کن.",thanks:"پیام روی دستگاه ثبت شد.",noNotice:"در حال حاضر اعلان تازه‌ای وجود ندارد.",libraryIntro:"راهنماها و محتوای کوتاه برای آشنایی با هیوا.",future:"این قابلیت در برنامه توسعه هیوا قرار دارد."};
+const en={home:"Home",planner:"Planner",translator:"Translator",chat:"Hiva chat",library:"Content library",notifications:"Notifications",profile:"Profile",settings:"Settings",guide:"Hiva guide",examples:"Sample Q&A",support:"Support",about:"About Hiva",help:"Help center",menu:"Menu",welcome:"Welcome to Hiva",tagline:"Tools for learning, planning and getting things done",soon:"Coming soon",save:"Save",name:"Display name",email:"Optional email",language:"Language",theme:"Appearance",dark:"Dark",light:"Light",task:"New task",add:"Add",empty:"Nothing here yet.",local:"This section is stored only on this device.",input:"Input text",show:"Show sample translation",demo:"This is a demo translator, not a live translation service.",ask:"Write a message...",send:"Send",supportMessage:"Message",subject:"Subject",submit:"Save message",supportNote:"Messages are stored locally and are not sent online.",chatIntro:"I'm Hiva. Start with one of the sample questions.",guideText:"Choose a section from Home. Planner stores daily tasks. Settings changes language and appearance.",helpText:"Data in this version is stored on this device. Use the main menu to get started.",aboutText:"Hiva is a companion for learning, planning and everyday tasks.",q1:"How do I use Planner?",a1:"Enter a task and tap Add. You can mark it complete or delete it.",q2:"Is Hiva chat real AI?",a2:"No. Chat in this version uses prepared answers.",q3:"Where is data stored?",a3:"Non-sensitive data is stored locally on this device.",unknown:"I don't have a prepared answer. Try a sample question.",thanks:"Your message was saved on this device.",noNotice:"There are no new notifications.",libraryIntro:"Short guides and content to help you get started.",future:"This feature is on Hiva's roadmap."};
+const ids=["home","planner","translator","chat","library","notifications","profile","settings","guide","examples","support","about","help"];
+const future=["search","history","backup","writer","users","products","orders","reports","favorites","contact"];
+const labels={search:"جست‌وجو",history:"تاریخچه",backup:"پشتیبان‌گیری",writer:"نویسنده",users:"مدیریت کاربران",products:"مدیریت محصولات",orders:"مدیریت سفارش‌ها",reports:"گزارش‌ها و آمار",favorites:"علاقه‌مندی‌ها",contact:"ارتباط با پشتیبانی"};
+const ico={home:"⌂",planner:"▦",translator:"文",chat:"◌",library:"▤",notifications:"♧",profile:"◎",settings:"⚙",guide:"ⓘ",examples:"☷",support:"✉",about:"✦",help:"?",search:"⌕",history:"◷",backup:"↥",writer:"✎",users:"♙",products:"◇",orders:"▣",reports:"▥",favorites:"♡",contact:"↗"};
+function Heading({id,t}){return <div className="tool-page-heading"><span className="tool-icon large">{ico[id]||"✦"}</span><div><p className="eyebrow">HIVA</p><h1>{t[id]||labels[id]||id}</h1></div></div>}
+export default function App(){
+ const [cfg,setCfg]=useState(()=>({...defaults,...readValue("settings",{fallback:{}})}));
+ const t=cfg.language==="en"?en:fa, eng=cfg.language==="en";
+ const [page,setPage]=useState("home"),[menu,setMenu]=useState(false);
+ const [profile,setProfile]=useState(()=>readValue("profile",{fallback:{name:"",email:""}}));
+ const [tasks,setTasks]=useState(()=>{const v=readValue("planner.tasks",{fallback:[]});return Array.isArray(v)?v:[]});
+ const [task,setTask]=useState(""),[draft,setDraft]=useState(""),[result,setResult]=useState("");
+ const [chat,setChat]=useState(()=>readValue("chat.messages",{fallback:[]}));
+ const [support,setSupport]=useState({subject:"",message:""}),[supportSaved,setSupportSaved]=useState(false),[opened,setOpened]=useState(-1);
+ const go=id=>{setPage(id);setMenu(false)};
+ const saveCfg=x=>{const n={...cfg,...x};setCfg(n);writeValue("settings",n)};
+ const addTask=e=>{e.preventDefault();if(!task.trim())return;const n=[...tasks,{id:Date.now(),title:task.trim(),done:false}];setTasks(n);writeValue("planner.tasks",n);setTask("")};
+ const changeTask=id=>{const n=tasks.map(x=>x.id===id?{...x,done:!x.done}:x);setTasks(n);writeValue("planner.tasks",n)};
+ const deleteTask=id=>{const n=tasks.filter(x=>x.id!==id);setTasks(n);writeValue("planner.tasks",n)};
+ const ask=q=>{if(!q.trim())return;const s=q.toLowerCase();let a=t.unknown;if(s.includes("برنامه‌ریز")||s.includes("planner"))a=t.a1;else if(s.includes("هوش مصنوعی")||s.includes("ai"))a=t.a2;else if(s.includes("ذخیره")||s.includes("store"))a=t.a3;const n=[...chat,{id:Date.now(),q,a}];setChat(n);writeValue("chat.messages",n);setDraft("")};
+ const sendSupport=e=>{e.preventDefault();if(!support.message.trim())return;const old=readValue("support.messages",{fallback:[]});writeValue("support.messages",[...old,{...support,date:new Date().toISOString()}]);setSupport({subject:"",message:""});setSupportSaved(true)};
+ const label=id=>t[id]||labels[id]||id;
+ return <div className={"app-shell "+(cfg.theme==="light"?"light":"")} dir={eng?"ltr":"rtl"}>
+ <header className="topbar"><button className="brand" onClick={()=>go("home")}><span className="brand-mark">ه</span>HIVA</button><span className="top-caption">{t.tagline}</span><button className="menu-toggle" onClick={()=>setMenu(!menu)}>☰</button></header>
+ {menu&&<div className="menu-panel"><div className="menu-grid">{ids.map(id=><button key={id} onClick={()=>go(id)}>{ico[id]} {label(id)}</button>)}</div><p>{t.soon}</p>{future.map(id=><button className="menu-future" key={id} onClick={()=>go(id)}>{labels[id]} · {t.soon}</button>)}</div>}
+ <main className="main-content">
+ {page==="home"&&<><section className="welcome"><p className="eyebrow">{t.home}</p><h1>{profile.name?(eng?"Welcome, ":"سلام، ")+profile.name:t.welcome}</h1><p className="welcome-copy">{t.tagline}</p><div className="welcome-orbit"><span>ه</span></div></section><div className="section-heading"><div><p className="eyebrow">{t.home}</p><h2>{eng?"Explore Hiva":"بخش‌های هیوا"}</h2></div></div><div className="tool-grid">{["planner","translator","chat","library"].map(id=><button className="tool-card" key={id} onClick={()=>go(id)}><span className="tool-icon">{ico[id]}</span><span className="tool-title">{label(id)}</span><span className="tool-desc">{id==="planner"?t.task:id==="translator"?t.demo:id==="chat"?t.chatIntro:t.libraryIntro}</span><span className="tool-arrow">←</span></button>)}</div><section className="note-card"><span className="note-icon">✦</span><div><strong>{t.guide}</strong><p>{t.guideText}</p></div></section><h3 className="subheading">{t.soon}</h3><div className="future-grid">{future.slice(0,6).map(id=><button key={id} onClick={()=>go(id)}>{ico[id]} {labels[id]}<small>{t.soon}</small></button>)}</div></>}
+ {page==="planner"&&<section className="page-section"><Heading id={page} t={t}/><form className="task-form" onSubmit={addTask}><input value={task} onChange={e=>setTask(e.target.value)} placeholder={t.task}/><button>{t.add}</button></form><div className="task-summary"><strong>{t.planner}</strong><span>{tasks.filter(x=>x.done).length}/{tasks.length}</span></div><div className="task-list">{tasks.length===0?<p className="empty-state">{t.empty}</p>:tasks.map(x=><div className="task-row" key={x.id}><label><input type="checkbox" checked={x.done} onChange={()=>changeTask(x.id)}/><span className={x.done?"done":""}>{x.title}</span></label><button className="delete-task" onClick={()=>deleteTask(x.id)}>{eng?"Delete":"حذف"}</button></div>)}</div><p className="local-hint">{t.local}</p></section>}
+ {page==="translator"&&<section className="page-section"><Heading id={page} t={t}/><label className="field-label">{t.input}</label><textarea rows="5" value={draft} onChange={e=>setDraft(e.target.value)}/><button className="primary-button" onClick={()=>{const pairs=[["سلام","Hello"],["Good morning","صبح بخیر"],["Thank you","متشکرم"],["کتاب","Book"],["دوست","Friend"]];const p=pairs.find(x=>x[0].toLowerCase()===draft.trim().toLowerCase()||x[1].toLowerCase()===draft.trim().toLowerCase());setResult(p?(p[0]===draft.trim()?p[1]:p[0]):(eng?"No sample found.":"نمونه‌ای برای این عبارت پیدا نشد."))}}>{t.show}</button>{result&&<div className="result-card">{result}</div>}<p className="local-hint">{t.demo}</p></section>}
+ {page==="chat"&&<section className="page-section"><Heading id={page} t={t}/><div className="chat-welcome">{t.chatIntro}</div><div className="chat-examples">{["q1","q2","q3"].map(k=><button key={k} onClick={()=>ask(t[k])}>{t[k]}</button>)}</div><div className="chat-history">{chat.map(x=><div className="chat-pair" key={x.id}><div className="chat-user">{x.q}</div><div className="chat-answer">{x.a}</div></div>)}</div><form className="task-form" onSubmit={e=>{e.preventDefault();ask(draft)}}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={t.ask}/><button>{t.send}</button></form><p className="local-hint">{t.a2}</p></section>}
+ {page==="profile"&&<section className="page-section"><Heading id={page} t={t}/><label className="field-label">{t.name}</label><input className="full-input" value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})}/><label className="field-label">{t.email}</label><input className="full-input" type="email" value={profile.email} onChange={e=>setProfile({...profile,email:e.target.value})}/><button className="primary-button" onClick={()=>writeValue("profile",profile)}>{t.save}</button><p className="local-hint">{t.local}</p></section>}
+ {page==="settings"&&<section className="page-section"><Heading id={page} t={t}/><h3>{t.language}</h3><div className="choice-row"><button className={cfg.language==="fa"?"selected":""} onClick={()=>saveCfg({language:"fa"})}>فارسی</button><button className={cfg.language==="en"?"selected":""} onClick={()=>saveCfg({language:"en"})}>English</button></div><h3>{t.theme}</h3><div className="choice-row"><button className={cfg.theme==="dark"?"selected":""} onClick={()=>saveCfg({theme:"dark"})}>◐ {t.dark}</button><button className={cfg.theme==="light"?"selected":""} onClick={()=>saveCfg({theme:"light"})}>☼ {t.light}</button></div><p className="local-hint">{t.local}</p></section>}
+ {page==="notifications"&&<section className="page-section"><Heading id={page} t={t}/><div className="empty-card">{t.noNotice}</div></section>}
+ {["guide","help","about"].includes(page)&&<section className="page-section"><Heading id={page} t={t}/><div className="info-card">{t[page==="guide"?"guideText":page==="help"?"helpText":"aboutText"]}</div></section>}
+ {page==="examples"&&<section className="page-section"><Heading id={page} t={t}/>{["q1","q2","q3"].map((k,i)=><details className="faq-item" key={k}><summary>{t[k]}</summary><p>{t["a"+(i+1)]}</p></details>)}</section>}
+ {page==="library"&&<section className="page-section"><Heading id={page} t={t}/><p className="local-hint">{t.libraryIntro}</p>{["guide","planner","translator","chat"].map((id,i)=><button className="library-item" key={id} onClick={()=>setOpened(opened===i?-1:i)}><strong>{label(id)}</strong><span>{opened===i?"−":"+"}</span>{opened===i&&<p>{[t.guideText,t.a1,t.demo,t.a2][i]}</p>}</button>)}</section>}
+ {page==="support"&&<section className="page-section"><Heading id={page} t={t}/><form onSubmit={sendSupport}><label className="field-label">{t.subject}</label><input className="full-input" value={support.subject} onChange={e=>setSupport({...support,subject:e.target.value})}/><label className="field-label">{t.supportMessage}</label><textarea rows="5" value={support.message} onChange={e=>setSupport({...support,message:e.target.value})}/><button className="primary-button">{t.submit}</button></form>{supportSaved&&<p className="saved-message">{t.thanks}</p>}<p className="local-hint">{t.supportNote}</p></section>}
+ {future.includes(page)&&<section className="page-section"><Heading id={page} t={t}/><div className="coming-card"><strong>{t.soon}</strong><p>{t.future}</p></div></section>}
+ </main><nav className="bottom-nav"><button className={page==="home"?"active":""} onClick={()=>go("home")}><span>⌂</span>{t.home}</button><button className={page==="planner"?"active":""} onClick={()=>go("planner")}><span>▦</span>{t.planner}</button><button className={page==="chat"?"active":""} onClick={()=>go("chat")}><span>◌</span>{t.chat}</button><button onClick={()=>setMenu(!menu)}><span>☰</span>{t.menu}</button></nav><footer className="app-footer"><span>{t[page]||labels[page]||page}</span><span>HIVA · MVP 0.2</span></footer></div>
 }
