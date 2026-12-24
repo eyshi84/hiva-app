@@ -1,0 +1,9 @@
+{
+  "appId": "com.hiva.app",
+  "appName": "هیوا",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
