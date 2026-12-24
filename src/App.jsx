@@ -39,10 +39,17 @@ function Home({ onOpen }) {
 
 function ToolPage({ id, onBack }) {
   const tool = tools.find(x => x.id === id);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => {
+    const draft = readValue(`drafts.${id}`, { fallback: null });
+    return typeof draft?.text === "string" ? draft.text : "";
+  });
   const [saved, setSaved] = useState(false);
+  const [storageError, setStorageError] = useState("");
   const isPlanner = id === "planner";
-  const [tasks, setTasks] = useState(() => readValue("planner.tasks", { fallback: [] }) || []);
+  const [tasks, setTasks] = useState(() => {
+    const stored = readValue("planner.tasks", { fallback: [] });
+    return Array.isArray(stored) ? stored : [];
+  });
   const [task, setTask] = useState("");
   if (!tool) return null;
 
@@ -62,8 +69,19 @@ function ToolPage({ id, onBack }) {
     setTasks(next); writeValue("planner.tasks", next);
   }
   function saveDraft() {
-    writeValue(`drafts.${id}`, { text, updatedAt: new Date().toISOString() });
-    setSaved(true);
+    const ok = writeValue(`drafts.${id}`, { text, updatedAt: new Date().toISOString() });
+    setSaved(ok);
+    setStorageError(ok ? "" : "ذخیره‌سازی در این دستگاه در دسترس نیست.");
+  }
+  function deleteDraft() {
+    const ok = writeValue(`drafts.${id}`, { text: "", updatedAt: new Date().toISOString() });
+    if (ok) {
+      setText("");
+      setSaved(false);
+      setStorageError("");
+    } else {
+      setStorageError("پاک‌کردن پیش‌نویس انجام نشد.");
+    }
   }
 
   return <section className="tool-page">
@@ -78,9 +96,13 @@ function ToolPage({ id, onBack }) {
       <div className="coming-card"><span className="coming-spark">✦</span><strong>اتصال هوش مصنوعی در مرحله بعد فعال می‌شود</strong><p>برای حفظ امنیت، کلید سرویس هوش مصنوعی داخل اپلیکیشن قرار نمی‌گیرد. ابتدا زیرساخت امن اتصال را آماده می‌کنیم.</p></div>
       <label className="field-label" htmlFor="tool-text">{id === "translator" ? "متن برای ترجمه" : id === "story" ? "ایده یا موضوع داستان" : "متن یا درخواست تو"}</label>
       <textarea id="tool-text" value={text} onChange={e => { setText(e.target.value); setSaved(false); }} placeholder={id === "translator" ? "متنی را که می‌خواهی ترجمه شود وارد کن..." : "اینجا بنویس..."} rows={6} />
-      <button className="primary-button" onClick={saveDraft} disabled={!text.trim()}>ذخیره پیش‌نویس روی دستگاه</button>
-      {saved && <p className="saved-message">پیش‌نویس روی دستگاه ذخیره شد.</p>}
-      <p className="local-hint">این بخش هنوز خروجی هوش مصنوعی تولید نمی‌کند؛ اتصال واقعی پس از آماده‌سازی سرویس امن اضافه می‌شود.</p>
+      <div className="draft-actions">
+        <button className="primary-button" onClick={saveDraft} disabled={!text.trim()}>ذخیره پیش‌نویس روی دستگاه</button>
+        <button className="secondary-button" onClick={deleteDraft} disabled={!text}>پاک‌کردن متن</button>
+      </div>
+      {saved && <p className="saved-message" role="status">پیش‌نویس روی دستگاه ذخیره شد.</p>}
+      {storageError && <p className="storage-error" role="alert">{storageError}</p>}
+      <p className="local-hint">پیش‌نویس ذخیره‌شده با بازکردن دوباره این ابزار بازیابی می‌شود. تولید هوش مصنوعی در مرحله اتصال امن فعال خواهد شد.</p>
     </>}
   </section>;
 }
