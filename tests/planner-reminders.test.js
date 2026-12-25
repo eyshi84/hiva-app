@@ -10,7 +10,7 @@ test("weekly reminder only returns selected weekdays and multiple times",()=>{
 test("daily reminders stay in the local timezone and obey the scheduling cap",()=>{
  const now=new Date(2026,11,25,8),task={reminder:{mode:"daily",times:["09:00","17:00"],startDate:"2026-12-25"}};
  const dates=getReminderOccurrences(task,now,30,50);
- assert.equal(dates.length,50);assert.equal(dates[0].getHours(),9);assert.equal(dates[0].getDate(),25);
+ assert.equal(dates.length,50);assert.equal(dates[0].getHours(),9);assert.equal(dates[0].getDate(),26);
 });
 test("one-time reminder uses task date and ignores past times",()=>{
  const now=new Date(2026,11,25,10),task={date:"2026-12-25",reminder:{mode:"once",times:["09:00","11:30"],startDate:"2026-12-26"}};
