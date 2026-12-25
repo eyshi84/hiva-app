@@ -27,3 +27,43 @@
 .planner-page .planner-optional summary{padding:9px 0;min-height:42px;display:flex;align-items:center}
 .planner-page .planner-reminder-summary{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.planner-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Hiva premium multi-screen design system */
+:root{--hiva-gold:#e9bd58;--hiva-gold-soft:#f7d98b;--hiva-violet:#9b83f5;--hiva-blue:#6fa9ff;--hiva-green:#55d5a1;--hiva-panel:#151515;--hiva-border:#ffffff16}
+.app-shell{background:radial-gradient(ellipse at 50% -12%,#3b2b13 0%,#11100e 34%,#080808 75%);color:#f7f2e8;min-height:100dvh;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.topbar{background:#090909d9!important;border-bottom:1px solid #d5a74430!important;backdrop-filter:blur(18px)}
+.brand{color:var(--hiva-gold-soft)!important;letter-spacing:.08em}.brand-mark{background:linear-gradient(145deg,#fff0ad,#d69b2e)!important;color:#161008!important;box-shadow:0 0 24px #dca52b35}
+.main-content{max-width:760px;margin:auto;padding:16px 16px 24px}
+.welcome{position:relative;overflow:hidden;min-height:215px;border:1px solid #d7aa4a42;border-radius:26px;padding:24px 22px;background:radial-gradient(circle at 82% 12%,#8d622a42,transparent 35%),linear-gradient(145deg,#20190f,#0b0b0b 70%);box-shadow:0 18px 45px #0008,inset 0 1px #ffffff12}
+.welcome:after{content:"";position:absolute;inset:auto -12% -55% 22%;height:180px;border:1px solid #e8bc5c66;border-radius:50%;transform:rotate(-13deg);box-shadow:0 -8px 35px #dba84218;pointer-events:none}
+.welcome .eyebrow,.overview-kicker,.eyebrow{color:var(--hiva-gold)!important;letter-spacing:.12em;font-size:10px;font-weight:800}
+.welcome h1{font-size:clamp(23px,6vw,32px);max-width:75%;line-height:1.55}.welcome-copy{color:#c9c0af;max-width:70%;font-size:12px;line-height:1.9}
+.welcome-orbit{position:absolute!important;inset-inline-end:22px!important;top:44px!important;width:88px!important;height:88px!important;border:1px solid #f1ca6a80!important;border-radius:28px!important;background:linear-gradient(145deg,#f3cd7250,#8c5c161c)!important;box-shadow:0 0 35px #e6b8492c!important;transform:rotate(8deg)}
+.welcome-orbit span{color:#f8d77f!important;font-size:44px!important}
+.hero-caption{color:#cbb276!important}
+.home-overview{border:1px solid #d8aa4b45!important;border-radius:20px!important;background:linear-gradient(120deg,#211a10,#121212 70%)!important;box-shadow:0 12px 30px #0006}
+.progress-track{background:#ffffff18!important;height:7px!important;border-radius:10px!important}.progress-track i{background:linear-gradient(90deg,#9b6718,#f8d978,#bd8420)!important;box-shadow:0 0 12px #e5b64a55}
+.home-overview button,.primary-button{background:linear-gradient(115deg,#fff0ad,#d79a2b 45%,#f8d77d)!important;color:#191207!important;border:0!important;border-radius:14px!important;font-weight:850!important;box-shadow:0 6px 22px #dca52b25}
+.section-heading{margin-top:28px}.section-heading h2{font-size:20px}.section-count{color:var(--hiva-gold)!important}
+.tool-grid{gap:11px!important}.tool-card{position:relative;overflow:hidden;border:1px solid #ffffff17!important;border-radius:19px!important;background:linear-gradient(145deg,#202020,#101010 75%)!important;box-shadow:0 10px 24px #0005!important;min-height:142px!important;padding:16px!important;transition:transform .2s,border-color .2s}
+.tool-card:nth-child(4n+1) .tool-icon{color:var(--hiva-gold)!important;background:#d6a53a1a!important}.tool-card:nth-child(4n+2) .tool-icon{color:var(--hiva-blue)!important;background:#4f8dff20!important}.tool-card:nth-child(4n+3) .tool-icon{color:var(--hiva-green)!important;background:#4bd6a21b!important}.tool-card:nth-child(4n) .tool-icon{color:var(--hiva-violet)!important;background:#9c80ff20!important}
+.tool-icon{border-radius:14px!important}.tool-title{font-size:13px!important}.tool-desc{line-height:1.8!important;color:#aaa49a!important}
+.note-card,.future-grid button,.page-section,.info-card,.empty-card,.coming-card{border:1px solid #ffffff17!important;border-radius:18px!important;background:linear-gradient(145deg,#1d1b18,#101010)!important}
+.bottom-nav{position:fixed!important;z-index:20;bottom:0;left:0;right:0;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important;padding:9px 10px calc(10px + env(safe-area-inset-bottom))!important;background:#090909ed!important;border-top:1px solid #d8aa4a42!important;backdrop-filter:blur(20px);box-shadow:0 -12px 32px #0009}
+.bottom-nav button{min-width:0!important;border-radius:13px!important;color:#938d82!important;font-size:10px!important;gap:4px!important;padding:7px 2px!important}
+.bottom-nav button span{font-size:21px!important;line-height:1.1}.bottom-nav button.active{color:var(--hiva-gold-soft)!important;background:linear-gradient(180deg,#e4b54a20,#e4b54a05)!important;text-shadow:0 0 14px #e5b64a55}
+.bottom-nav button.active:after{content:"";position:absolute;width:30px;height:2px;background:var(--hiva-gold);border-radius:3px;bottom:4px}
+.app-footer{display:none!important}
+.tool-page-heading{border-bottom:1px solid #d6a64025;padding-bottom:14px;margin-bottom:16px}
+.tool-page-heading h1{color:#f6e8c7}.planner-page .planner-tabs button.active,.planner-page .planner-panel-head button.active{background:#d6a52a18!important;color:#f4cc68!important;border-color:#e5b94c!important}
+.planner-page .planner-stats>div,.planner-page .finance-summary>div,.planner-page .report-grid>div{background:linear-gradient(145deg,#211b11,#121212)!important;border-color:#c69b432b!important;border-radius:16px!important}
+.planner-page .planner-task-list,.planner-page .planner-panel{background:linear-gradient(145deg,#171717,#0d0d0d)!important;border-color:#ffffff18!important;border-radius:18px!important}
+.planner-page .planner-task{padding:15px!important}.planner-page .planner-check input{accent-color:#e8bc58!important}
+.planner-page .planner-task-meta .priority{border-radius:20px!important}.planner-page .priority.medium{color:#f0c967;background:#d6a52a18}
+.planner-page .planner-panel-head h3,.planner-page h3{color:#f5dfad}
+.planner-page .calendar-grid span.current{background:linear-gradient(135deg,#d59b28,#f8db82)!important;color:#171108!important;box-shadow:0 0 14px #e6b84955}
+.page-section{padding:18px!important}
+input,textarea,select{accent-color:#e5b94c}
+button{transition:filter .18s,transform .18s}button:active{transform:scale(.985)}
+@media(min-width:700px){.main-content{padding-top:28px}.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.welcome{min-height:245px}}
+@media(max-width:390px){.main-content{padding-inline:12px}.welcome{min-height:190px;padding:19px}.welcome-orbit{width:70px!important;height:70px!important}.welcome-orbit span{font-size:35px!important}.bottom-nav button{font-size:9px!important}}
