@@ -15,3 +15,15 @@
 .planner-page .planner-reminder-modes button.active,.planner-page .planner-weekdays button.active{border-color:#f0c75d;background:linear-gradient(135deg,#d59b28,#f8db82);color:#171108;box-shadow:0 0 12px #e6b84945}
 .planner-page .planner-reminder-times{display:grid;gap:7px;margin-top:12px}.planner-page .planner-reminder-times>span{font-size:10px;color:#d9bd79}.planner-page .planner-reminder-times>div{display:flex;align-items:center;gap:8px}.planner-page .planner-reminder-times input{flex:1;min-width:0;background:#171512;border:1px solid #514329;border-radius:10px;padding:10px;color:#fff}.planner-page .planner-reminder-times button{border:1px solid #514329;background:#201b13;color:#e9c56d;border-radius:9px;padding:7px 12px}
 .planner-page .planner-add-time button{border-color:#bd8c2c;color:#f1ca68}.planner-page .planner-reminder-summary{border-inline-start:3px solid #d5a63e;padding:9px;background:#d3a02a12;color:#e8d7a7;border-radius:7px;font-size:10px;line-height:1.9}
+
+/* Accessibility and calm interaction refinements */
+.planner-page .planner-modal{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.planner-page .planner-category-hint{margin:5px 2px 13px;color:#c7b994;font-size:11px;line-height:1.8}
+.planner-page button,.planner-page summary,.planner-page input,.planner-page select,.planner-page textarea{touch-action:manipulation}
+.planner-page button:focus-visible,.planner-page input:focus-visible,.planner-page select:focus-visible,.planner-page textarea:focus-visible,.planner-page summary:focus-visible{outline:2px solid #f1ca68;outline-offset:3px}
+.planner-page .planner-reminder-modes button,.planner-page .planner-weekdays button,.planner-page .planner-reminder-times button{min-height:42px}
+.planner-page .planner-weekdays button{min-width:42px}
+.planner-page .planner-modal-actions{position:sticky;bottom:-1px;padding:12px 0 max(6px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#0d0d0d00,#0d0d0d 25%);z-index:2}
+.planner-page .planner-optional summary{padding:9px 0;min-height:42px;display:flex;align-items:center}
+.planner-page .planner-reminder-summary{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.planner-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
