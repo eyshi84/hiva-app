@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bell, Settings, Crown, Home, HeartPulse, GraduationCap, BriefcaseBusiness, CalendarDays, Check, Clock3, Plus, BookOpen, Dumbbell, Mail, Trophy, CalendarCheck, ChartNoAxesColumn, ListChecks, X, ChevronLeft, Sparkles } from 'lucide-react';
 
 const seedTasks = [
-  { id:1, title:'مطالعه کتاب انگلیسی', time:'۱۰:۰۰', icon:BookOpen, tone:'purple', done:false },
-  { id:2, title:'ورزش صبحگاهی', time:'۱۷:۰۰', icon:Dumbbell, tone:'green', done:false },
-  { id:3, title:'بررسی ایمیل‌ها', time:'۱۹:۰۰', icon:Mail, tone:'amber', done:false },
+  { id:1, title:'مطالعه کتاب انگلیسی', time:'۱۰:۰۰', category:'آموزش', icon:BookOpen, tone:'purple', done:false },
+  { id:2, title:'ورزش صبحگاهی', time:'۱۷:۰۰', category:'سلامتی', icon:Dumbbell, tone:'green', done:false },
+  { id:3, title:'بررسی ایمیل‌ها', time:'۱۹:۰۰', category:'کارها', icon:Mail, tone:'amber', done:false },
 ];
 
 const categories = [
