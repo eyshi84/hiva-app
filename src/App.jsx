@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Bell, Settings, Crown, Home, HeartPulse, GraduationCap, BriefcaseBusiness, CalendarDays, Check, Clock3, Plus, BookOpen, Dumbbell, Mail, Trophy, CalendarCheck, ChartNoAxesColumn, ListChecks, X, ChevronLeft, Sparkles } from 'lucide-react';
 
 const seedTasks = [
@@ -15,7 +15,8 @@ const categories = [
 ];
 
 function App(){
-  const [tasks,setTasks] = useState(seedTasks);
+  const [tasks,setTasks] = useState(()=>{try{return JSON.parse(localStorage.getItem('hiva-home-tasks'))||seedTasks;}catch{return seedTasks;}});
+  useEffect(()=>{localStorage.setItem('hiva-home-tasks',JSON.stringify(tasks));},[tasks]);
   const [activeTab,setActiveTab] = useState('خانه');
   const [modal,setModal] = useState(false);
   const [title,setTitle] = useState('');
@@ -38,7 +39,7 @@ function App(){
     </header>
 
     <section className="welcome-card">
-      <div className="welcome-sky"/><div className="mountain mountain-back"/><div className="mountain mountain-front"/><div className="sun"/>
+      <div className="welcome-photo" aria-hidden="true"/><div className="welcome-shade"/>
       <div className="welcome-copy"><p>{greeting} 👋</p><h1>امروز یک قدم بزرگ‌تر بردار!</h1></div>
     </section>
 
